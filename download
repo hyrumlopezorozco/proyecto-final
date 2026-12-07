@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+venv/
+.venv/
+
+# Credenciales y configuración local: NUNCA se suben
+.env
+
+# Datos generados al usar el programa (pueden contener datos reales de personas)
+data/solicitudes.json
+data/solicitudes.json.*
+data/*.tmp
+
+# Editor / sistema
+.vscode/*
+!.vscode/launch.json
+.idea/
+.DS_Store
+~$*
