@@ -1,22 +1,27 @@
 # Python
 __pycache__/
-*.pyc
+*.py[cod]
 .pytest_cache/
 .coverage
+htmlcov/
 venv/
 .venv/
 
-# Credenciales y configuración local: NUNCA se suben
+# Configuración privada y secretos
 .env
+.env.*
+!.env.example
 
-# Datos generados al usar el programa (pueden contener datos reales de personas)
+# Datos locales generados por la aplicación
 data/solicitudes.json
 data/solicitudes.json.*
 data/*.tmp
+*.tmp
 
-# Editor / sistema
+# Editores y sistema operativo
 .vscode/*
 !.vscode/launch.json
 .idea/
 .DS_Store
+Thumbs.db
 ~$*

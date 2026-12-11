@@ -67,6 +67,7 @@ class Ciudad:
 
     @staticmethod
     def _exigir_ciudad(otra):
+        """Comprueba que el argumento sea una instancia de Ciudad."""
         if not isinstance(otra, Ciudad):
             raise TypeError("Se esperaba un objeto Ciudad.")
 
@@ -93,10 +94,12 @@ class Ciudad:
         return f"{self.nombre}, {self.pais} ({self.latitud:.4f}, {self.longitud:.4f})"
 
     def __repr__(self):
+        """Devuelve una representación técnica útil para depuración."""
         return (f"Ciudad({self.nombre!r}, {self.pais!r}, "
                 f"{self.latitud!r}, {self.longitud!r})")
 
     def __eq__(self, otra):
+        """Compara ciudades por nombre, país y coordenadas normalizadas."""
         if not isinstance(otra, Ciudad):
             return NotImplemented
         return (utils.normalizar_texto(self.nombre) == utils.normalizar_texto(otra.nombre)
@@ -105,6 +108,7 @@ class Ciudad:
                 and abs(self.longitud - otra.longitud) < 1e-6)
 
     def __hash__(self):
+        """Genera un hash coherente con los campos usados en la igualdad."""
         return hash((utils.normalizar_texto(self.nombre),
                      utils.normalizar_texto(self.pais),
                      round(self.latitud, 4), round(self.longitud, 4)))

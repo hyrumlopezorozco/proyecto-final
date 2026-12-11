@@ -88,6 +88,7 @@ _PATRON_TELEFONO = re.compile(r"(?:\d[\s\-().]*){7,}")
 
 
 def _rechazar_datos_personales(texto, campo):
+    """Rechaza correos y teléfonos para reducir la exposición de datos personales."""
     if _PATRON_CORREO.search(texto) or _PATRON_TELEFONO.search(texto):
         raise ValueError(f"No escribas correos ni teléfonos en «{campo}»: "
                          "LocalHelp no necesita datos personales.")
@@ -140,6 +141,7 @@ def generar_id(existentes):
 
 
 def _ahora():
+    """Devuelve la fecha y hora local en formato ISO de segundos."""
     return datetime.now().isoformat(timespec="seconds")
 
 

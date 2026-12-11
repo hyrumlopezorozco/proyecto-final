@@ -183,6 +183,7 @@ def pedir_unidad(prompt="Unidad de distancia (km / millas): "):
 def pedir_numero_positivo(prompt, permitir_cero=False):
     """Pide un número; rechaza letras, negativos (y cero si no se permite)."""
     def validar(texto):
+        """Valida que la cantidad sea positiva y respete la opción de cero."""
         numero = convertir_numero(texto)
         if numero < 0 or (numero == 0 and not permitir_cero):
             raise ValueError("La cantidad debe ser un número positivo.")
@@ -193,6 +194,7 @@ def pedir_numero_positivo(prompt, permitir_cero=False):
 def pedir_si_no(prompt):
     """Pregunta sí/no. Devuelve True para sí."""
     def validar(texto):
+        """Normaliza y valida una respuesta afirmativa o negativa."""
         t = normalizar_texto(texto)
         if t in ("s", "si", "y", "yes"):
             return True

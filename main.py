@@ -95,12 +95,11 @@ def pedir_ciudad_existente(etiqueta):
         print("  Consultando coordenadas...")
         datos = api.obtener_coordenadas(nombre, pais)    # dict, o None si no existe
         if datos is None:
-            print(f"  [!] No se encontró la ciudad «{nombre}» en «{pais}». "
-                  "Revisa la ortografía y que el país corresponda a la ciudad.")
-            print("  Escribe SOLO el nombre de la ciudad en un campo (sin estado ni país) y el país")
-            print("  en el otro, por ejemplo: Salt Lake City / Estados Unidos.")
-            print("  Inténtalo de nuevo (o escribe 'cancelar').\n")
-            continue
+            # La entrega final pide regresar al menú cuando una ciudad no existe.
+            raise LocalHelpError(
+                f"Ciudad no encontrada: «{nombre}» no existe en «{pais}». "
+                "Revisa los datos y vuelve a intentarlo desde el menú."
+            )
         ciudad = Ciudad.from_dict(datos)                 # objeto Ciudad (Paso 7)
         origen_dato = "  (desde el caché)" if datos["desde_cache"] else ""
         print(f"  -> {ciudad}{origen_dato}")
@@ -203,7 +202,14 @@ def opcion_clima():
     """Opción 2 (Extensión 1): clima actual y pronóstico de una ciudad."""
     utils.titulo("CLIMA", ANCHO)
     print(AYUDA_CANCELAR + "\n")
-    ciudad = pedir_ciudad_existente("consulta")
+    while True:
+        try:
+            ciudad = pedir_ciudad_existente("consulta")
+            break
+        except LocalHelpError as error:
+            if not str(error).startswith("Ciudad no encontrada:"):
+                raise
+            print(f"\n[!] No se encontr\u00f3 la ciudad. {error}")
     print("  Consultando el clima...")
     datos = clima.obtener_clima(ciudad)
     print("\n" + "-" * 60)
@@ -215,6 +221,7 @@ def opcion_clima():
 # Opción 3 (Extensión 2): monedas
 # ---------------------------------------------------------------------------
 def _convertir_monedas():
+    """Solicita los datos y ejecuta una conversión de moneda."""
     print("\nEjemplos de códigos: USD (dólar), GTQ (quetzal), EUR (euro).")
     print("Puedes usar otras monedas; mira la lista en la opción 2 de este submenú.")
     origen = utils.pedir_con_validacion("Moneda de origen: ", divisas.normalizar_codigo)
@@ -228,6 +235,7 @@ def _convertir_monedas():
 
 
 def _mostrar_monedas():
+    """Consulta y muestra los códigos de moneda admitidos por el proveedor."""
     print("  Consultando monedas admitidas...")
     codigos = divisas.listar_monedas()
     print(f"\nMonedas admitidas por el proveedor ({len(codigos)}):")
@@ -303,6 +311,7 @@ def opcion_registrar():
 # Opción 6 (propuesta LocalHelp): consultar solicitudes
 # ---------------------------------------------------------------------------
 def _imprimir_lista(lista, vacio):
+    """Imprime las solicitudes devueltas o un mensaje cuando la lista está vacía."""
     if not lista:
         print(f"\n{vacio}")
         return
@@ -313,6 +322,7 @@ def _imprimir_lista(lista, vacio):
 
 
 def _cambiar_estado():
+    """Busca una solicitud y cambia su estado después de validarlo."""
     identificador = utils.leer("Identificador de la solicitud (ej. SOL-1A2B3C4D): ").strip()
     actual = solicitudes.buscar_por_id(identificador)
     if actual is None:

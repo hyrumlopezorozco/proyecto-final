@@ -7,7 +7,7 @@ import pytest
 
 import config
 
-RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RAIZ = os.path.dirname(os.path.abspath(__file__))
 
 
 def ejecutar_con_entorno(codigo, **entorno):
@@ -79,3 +79,4 @@ def test_archivo_env_inexistente_no_falla(tmp_path):
 def test_categorias_y_estados_definidos():
     assert len(config.CATEGORIAS) == 6 and "pendiente" in config.ESTADOS
     assert "completada" in config.ESTADOS
+

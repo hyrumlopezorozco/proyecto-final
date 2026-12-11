@@ -38,6 +38,7 @@ def describir_codigo(codigo):
 
 
 def _numero_o_none(valor):
+    """Acepta valores numéricos válidos y convierte los demás en None."""
     return valor if isinstance(valor, (int, float)) and not isinstance(valor, bool) else None
 
 

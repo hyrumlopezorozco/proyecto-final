@@ -184,32 +184,33 @@ def test_distancia_mismo_lugar_con_otra_escritura(correr, red):
     assert salida.count(TITULO_MENU) == 2
 
 
-def test_distancia_ciudad_inexistente_pide_de_nuevo(correr, red):
-    _, salida = correr(["1", "Xyzabc", "Nolandia", "Madrid", "España",
-                        "Honolulu", "Estados Unidos", "km", "8"])
-    assert "No se encontró la ciudad «Xyzabc» en «Nolandia»" in salida
-    assert "RESULTADO DEL CÁLCULO" in salida
+def test_distancia_ciudad_inexistente_regresa_al_menu(correr, red):
+    _, salida = correr(["1", "Xyzabc", "Nolandia", "8"])
+    assert "Ciudad no encontrada" in salida
+    assert "Xyzabc" in salida and "Nolandia" in salida
+    assert "RESULTADO DEL CÁLCULO" not in salida
+    assert salida.count(TITULO_MENU) == 2
 
+def test_ciudad_con_estado_o_pais_dentro_del_campo_regresa_al_menu(correr, red):
+    _, salida = correr(["1", "salt lake city utah estados unidos", "estado unidos", "8"])
+    assert "Ciudad no encontrada" in salida
+    assert "Escribe SOLO el nombre de la ciudad" not in salida
+    assert "RESULTADO DEL CÁLCULO" not in salida
+    assert salida.count(TITULO_MENU) == 2
 
-def test_ciudad_con_estado_o_pais_dentro_del_campo_da_un_aviso_util(correr, red):
-    """Caso real: se escribió 'salt lake city utah estados unidos' en el campo de ciudad."""
-    _, salida = correr(["1", "salt lake city utah estados unidos", "estado unidos",
-                        "Madrid", "España", "Honolulu", "Estados Unidos", "km", "8"])
-    assert "No se encontró la ciudad «salt lake city utah estados unidos»" in salida
-    assert "Escribe SOLO el nombre de la ciudad" in salida and "RESULTADO DEL CÁLCULO" in salida
+def test_ciudad_mal_escrita_regresa_al_menu(correr, red):
+    _, salida = correr(["1", "sal lake city", "estados unidos", "8"])
+    assert "Ciudad no encontrada" in salida
+    assert "sal lake city" in salida
+    assert "Operación cancelada" not in salida
+    assert salida.count(TITULO_MENU) == 2
 
-
-def test_ciudad_mal_escrita_no_se_encuentra(correr, red):
-    _, salida = correr(["1", "sal lake city", "estados unidos", "cancelar", "8"])
-    assert "No se encontró la ciudad «sal lake city»" in salida
-    assert "Operación cancelada" in salida
-
-
-def test_distancia_pais_no_corresponde(correr, red):
-    _, salida = correr(["1", "Madrid", "Guatemala", "Madrid", "España",
-                        "Honolulu", "Estados Unidos", "km", "8"])
-    assert "«Madrid» en «Guatemala»" in salida and "RESULTADO DEL CÁLCULO" in salida
-
+def test_distancia_pais_no_corresponde_regresa_al_menu(correr, red):
+    _, salida = correr(["1", "Madrid", "Guatemala", "8"])
+    assert "Ciudad no encontrada" in salida
+    assert "Madrid" in salida and "Guatemala" in salida
+    assert "RESULTADO DEL CÁLCULO" not in salida
+    assert salida.count(TITULO_MENU) == 2
 
 def test_distancia_servicio_externo_con_error(correr, red):
     red.status["geocoding"] = 500
@@ -536,7 +537,7 @@ def test_sin_requests_instalada_explica_que_hacer(tmp_path):
     import os
     import subprocess
     import sys
-    raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    raiz = os.path.dirname(os.path.abspath(__file__))
     codigo = ("import sys, runpy; sys.modules['requests'] = None; "
               "runpy.run_path('main.py', run_name='__main__')")
     r = subprocess.run([sys.executable, "-c", codigo], cwd=raiz, capture_output=True,
@@ -551,7 +552,7 @@ def test_main_se_puede_ejecutar_desde_otra_carpeta(tmp_path):
     import os
     import subprocess
     import sys
-    raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    raiz = os.path.dirname(os.path.abspath(__file__))
     env = {**os.environ, "LOCALHELP_DATA_DIR": str(tmp_path)}
     r = subprocess.run([sys.executable, os.path.join(raiz, "main.py")], cwd=tmp_path, env=env,
                        input="8\n", capture_output=True, text=True, timeout=30)
@@ -561,6 +562,16 @@ def test_main_se_puede_ejecutar_desde_otra_carpeta(tmp_path):
 def test_el_proyecto_incluye_la_configuracion_de_vscode():
     import json
     import os
-    raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    raiz = os.path.dirname(os.path.abspath(__file__))
     lanzador = json.load(open(os.path.join(raiz, ".vscode", "launch.json"), encoding="utf-8"))
     assert lanzador["configurations"][0]["program"].endswith("/main.py")
+
+
+
+def test_destino_inexistente_regresa_al_menu(correr, red):
+    _, salida = correr(["1", "Madrid", "España", "Xyzabc", "Nolandia", "8"])
+    assert "Ciudad no encontrada" in salida
+    assert "Xyzabc" in salida and "Nolandia" in salida
+    assert "RESULTADO DEL CÁLCULO" not in salida
+    assert salida.count(TITULO_MENU) == 2
+

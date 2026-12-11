@@ -53,7 +53,7 @@ def test_los_datos_se_guardan_en_el_archivo_json():
 
 def test_persisten_tras_cerrar_el_programa(tmp_path):
     """Un proceso Python registra y termina; otro proceso distinto lee los mismos datos."""
-    raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    raiz = os.path.dirname(os.path.abspath(__file__))
     entorno = {**os.environ, "LOCALHELP_DATA_DIR": str(tmp_path)}
 
     def ejecutar(codigo):
@@ -192,3 +192,4 @@ def test_formatear_solicitud():
     for esperado in ("SOL-", "voluntario1", "Ogden, Estados Unidos", "Refugios",
                      "Necesito refugio", "pendiente"):
         assert esperado in texto
+

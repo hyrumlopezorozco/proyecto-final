@@ -41,8 +41,9 @@ def test_otro_proceso_empieza_con_el_cache_vacio():
     import os
     import subprocess
     import sys
-    raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    raiz = os.path.dirname(os.path.abspath(__file__))
     cache.set("a", 1)
     r = subprocess.run([sys.executable, "-c", "import cache; print(cache.info()['entradas'])"],
                        cwd=raiz, capture_output=True, text=True, timeout=30)
     assert r.stdout.strip() == "0"
+
